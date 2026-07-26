@@ -59,7 +59,10 @@ International students often rely on a WhatsApp group to coordinate rides, since
    | delete_code | text |
    | created_at | timestamptz (default `now()`) |
 
-4. Create a `.env.local` file in the project root:
+4. Copy `.env.example` to `.env.local` and fill in your Supabase project's values:
+   ```bash
+   cp .env.example .env.local
+   ```
    ```
    NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-anon-key
