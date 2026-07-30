@@ -23,6 +23,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "All fields are required" }, { status: 400 });
   }
 
+  if (type !== "offering" && type !== "looking") {
+    return NextResponse.json({ error: "Type must be 'offering' or 'looking'" }, { status: 400 });
+  }
+
+  // The UI only offers 1-8 via a number input's min/max, which a direct API
+  // call can bypass — enforce the same bound here.
+  const seatCount = Number(seats);
+  if (!Number.isInteger(seatCount) || seatCount < 1 || seatCount > 8) {
+    return NextResponse.json({ error: "Seats must be a whole number between 1 and 8" }, { status: 400 });
+  }
+
   // Rides has no accounts, so this code is the only proof of ownership a poster
   // has. It's returned once in the response below and never shown again — the
   // client is expected to save it (see the "Screenshot This!" modal in the UI).
@@ -30,7 +41,7 @@ export async function POST(req: NextRequest) {
 
   const { data, error } = await supabaseAdmin
     .from("rides")
-    .insert([{ type, name, destination, date, time, seats, whatsapp, delete_code }])
+    .insert([{ type, name, destination, date, time, seats: seatCount, whatsapp, delete_code }])
     .select()
     .single();
 
