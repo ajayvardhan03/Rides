@@ -23,6 +23,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "All fields are required" }, { status: 400 });
   }
 
+  // The UI's number input caps seats at 1-8, but that's a client-side hint
+  // only — anyone posting to this endpoint directly can send whatever they
+  // like, so enforce the same bound server-side.
+  if (!Number.isInteger(seats) || seats < 1 || seats > 8) {
+    return NextResponse.json({ error: "Seats must be a whole number between 1 and 8" }, { status: 400 });
+  }
+
   // Rides has no accounts, so this code is the only proof of ownership a poster
   // has. It's returned once in the response below and never shown again — the
   // client is expected to save it (see the "Screenshot This!" modal in the UI).
