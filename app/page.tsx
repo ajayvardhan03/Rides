@@ -94,6 +94,9 @@ export default function Home() {
   });
 
   function formatDate(dateStr: string) {
+    // Appending a local time forces the Date constructor to parse dateStr in the
+    // browser's local timezone instead of UTC — without it, dates near midnight
+    // can render as the day before in timezones west of UTC.
     return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
       weekday: "short",
       month: "short",
@@ -265,6 +268,8 @@ export default function Home() {
 
                 <div className="mt-3">
                   <a
+                    // wa.me links require a bare digit string (country code + number,
+                    // no "+", spaces, or dashes), so strip everything else the poster typed.
                     href={`https://wa.me/${ride.whatsapp.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
