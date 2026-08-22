@@ -39,10 +39,15 @@ export default function Home() {
 
   async function fetchRides() {
     setLoading(true);
-    const res = await fetch("/api/rides");
-    const data = await res.json();
-    setRides(Array.isArray(data) ? data : []);
-    setLoading(false);
+    try {
+      const res = await fetch("/api/rides");
+      const data = await res.json();
+      setRides(Array.isArray(data) ? data : []);
+    } catch {
+      setRides([]);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -52,18 +57,23 @@ export default function Home() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
-    const res = await fetch("/api/rides", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, seats: parseInt(form.seats) }),
-    });
-    const data = await res.json();
-    setSubmitting(false);
-    if (res.ok) {
-      setNewRide({ id: data.id, delete_code: data.delete_code });
-      setForm(initialForm);
-      setShowForm(false);
-      fetchRides();
+    try {
+      const res = await fetch("/api/rides", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, seats: parseInt(form.seats) }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setNewRide({ id: data.id, delete_code: data.delete_code });
+        setForm(initialForm);
+        setShowForm(false);
+        fetchRides();
+      }
+    } catch {
+      // Network error — submitting resets in finally so the user can retry.
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -71,19 +81,24 @@ export default function Home() {
     if (!deleteModal) return;
     setDeleting(true);
     setDeleteError("");
-    const res = await fetch(`/api/rides/${deleteModal.id}`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ delete_code: deleteCode }),
-    });
-    const data = await res.json();
-    setDeleting(false);
-    if (res.ok) {
-      setDeleteModal(null);
-      setDeleteCode("");
-      fetchRides();
-    } else {
-      setDeleteError(data.error || "Invalid code");
+    try {
+      const res = await fetch(`/api/rides/${deleteModal.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ delete_code: deleteCode }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setDeleteModal(null);
+        setDeleteCode("");
+        fetchRides();
+      } else {
+        setDeleteError(data.error || "Invalid code");
+      }
+    } catch {
+      setDeleteError("Network error — please try again");
+    } finally {
+      setDeleting(false);
     }
   }
 
