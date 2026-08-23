@@ -36,6 +36,7 @@ export default function Home() {
   const [deleteCode, setDeleteCode] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [formError, setFormError] = useState("");
 
   async function fetchRides() {
     setLoading(true);
@@ -52,6 +53,7 @@ export default function Home() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    setFormError("");
     const res = await fetch("/api/rides", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -64,6 +66,8 @@ export default function Home() {
       setForm(initialForm);
       setShowForm(false);
       fetchRides();
+    } else {
+      setFormError(data.error || "Failed to post ride. Please try again.");
     }
   }
 
@@ -111,7 +115,7 @@ export default function Home() {
             <p className="text-xs text-zinc-500 mt-0.5">Student ride board</p>
           </div>
           <button
-            onClick={() => { setShowForm(!showForm); setNewRide(null); }}
+            onClick={() => { setShowForm(!showForm); setNewRide(null); setFormError(""); }}
             className="bg-white text-black text-sm font-medium px-4 py-2 rounded-full hover:bg-zinc-200 transition-colors"
           >
             {showForm ? "Cancel" : "+ Post a Ride"}
@@ -194,6 +198,8 @@ export default function Home() {
                 className="bg-zinc-800 border border-white/10 rounded-xl px-4 py-2.5 text-sm placeholder-zinc-500 outline-none focus:border-white/30"
               />
             </div>
+
+            {formError && <p className="text-red-400 text-sm">{formError}</p>}
 
             <button
               type="submit"
