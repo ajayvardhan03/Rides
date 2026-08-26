@@ -4,9 +4,11 @@ import { randomBytes } from "crypto";
 
 export async function GET() {
   const today = new Date().toISOString().split("T")[0];
+  // Excludes delete_code: it's the only proof of ownership a poster has (see the
+  // POST handler below), so it must never be sent back on a public listing.
   const { data, error } = await supabaseAdmin
     .from("rides")
-    .select("*")
+    .select("id, type, name, destination, date, time, seats, whatsapp, created_at")
     .gte("date", today)
     .order("date", { ascending: true })
     .order("created_at", { ascending: false });
