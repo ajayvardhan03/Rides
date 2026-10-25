@@ -188,7 +188,7 @@ export default function Home() {
               />
               <input
                 required
-                placeholder="WhatsApp number"
+                placeholder="WhatsApp number (with country code)"
                 value={form.whatsapp}
                 onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
                 className="bg-zinc-800 border border-white/10 rounded-xl px-4 py-2.5 text-sm placeholder-zinc-500 outline-none focus:border-white/30"
@@ -264,6 +264,8 @@ export default function Home() {
                 </div>
 
                 <div className="mt-3">
+                  {/* wa.me needs the full international number (country code, no leading
+                      zero or "+"); a number posted without one silently opens a broken chat. */}
                   <a
                     href={`https://wa.me/${ride.whatsapp.replace(/\D/g, "")}`}
                     target="_blank"
