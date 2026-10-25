@@ -39,7 +39,11 @@ export default function Home() {
 
   async function fetchRides() {
     setLoading(true);
-    const res = await fetch("/api/rides");
+    // Send the browser's local date so "upcoming" rides are filtered against
+    // the poster's own calendar day, not the server's UTC day.
+    const now = new Date();
+    const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const res = await fetch(`/api/rides?today=${localToday}`);
     const data = await res.json();
     setRides(Array.isArray(data) ? data : []);
     setLoading(false);
